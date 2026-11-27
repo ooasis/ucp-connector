@@ -1,16 +1,47 @@
 # STATUS — ucp-connector (TS protocol core + BigCommerce + Wix adapters)
 
+*2026-11-27: the connector's production origin is
+**https://ucp-connector.iggul.com** (Cloudflare Worker custom domain). The
+`videoss.workers.dev` and `chaandme.com` hostnames still resolve to the same
+Worker, but **chaandme.com expires 2026-12-27** — do not use it anywhere. See
+"Domain cut-over" below.*
+
 *2026-09-07: UCP Agent 1.0 PUBLISHED on the Wix App Market (self-hosted app,
-connector on Cloudflare at https://ucp-connector.videoss.workers.dev, tag
-v1.0.0). Listing pack + images in ucp/marketing/wix. Next: watch first installs
-(wrangler tail), rerun the full conformance suite against the live site now that
-the 5-orders/hour cap is lifted, custom domain for the connector, S1 fronting
-test on a real merchant domain, BigCommerce blocked on a sandbox store.*
+tag v1.0.0; the connector ran on `workers.dev` at the time). Listing pack +
+images in ucp/marketing/wix. Next: watch first installs (wrangler tail), rerun
+the full conformance suite against the live site now that the 5-orders/hour cap
+is lifted, S1 fronting test on a real merchant domain, BigCommerce blocked on a
+sandbox store.*
 
 *Updated 2026-09-06. Stage 2 (protocol core), stage 3 BigCommerce AND stage 3
 Wix (each against a local mock) verified: conformance GREEN on ALL THREE
 tenants — 75 passed / 2 skipped each (identical bar to Magento). BigCommerce
 AND Wix plan phase 5 (app shells) built and verified against the mocks (below).*
+
+## Domain cut-over to iggul.com (2026-11-27)
+
+`chaandme.com` is being allowed to lapse on **2026-12-27**, which forced the
+custom domain this file had listed as "next" since September.
+
+- `ucp-connector.iggul.com` attached to the Worker. A **Workers** custom domain
+  creates its own DNS record — unlike Pages, no manual CNAME, and it served
+  immediately. Three hostnames now hit the same Worker: `.iggul.com`,
+  `.chaandme.com` (dies 2026-12-27) and `.videoss.workers.dev`.
+- `PUBLIC_BASE_URL` secret set to `https://ucp-connector.iggul.com`. It had been
+  set since the 09-07 deploy; the value is write-only, so it was overwritten
+  rather than inspected. Everything derived from `publicOrigin()` — the hosted
+  UCP profile, `acp.api_base_url`, the dashboard's endpoint rows, and
+  `payments.merchant_origin` — now names the iggul host.
+- **Wix Dev Center** repointed (all five webhook callback URLs, `termsOfUseUrl`,
+  and the support/billing/urgent contact emails to `ucp@iggul.com`). Each
+  webhook was Test-delivered to the new host before saving. Wix applies a
+  callback change immediately to every installed site; no re-review, no
+  re-publish. 58 installs were live at the time.
+- Nothing in `src/` referenced a hostname, so no code change was needed.
+
+**Not fixed, and not fixable here:** if any merchant site fronts
+`/.well-known/ucp` with a copy of `infra/wellknown-worker` pointed at the old
+host, that proxy breaks on 2026-12-27. The connector cannot see or update those.
 
 ## App Market submission prep (2026-09-07, uncommitted)
 

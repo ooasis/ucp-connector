@@ -190,9 +190,13 @@ payloads, form tokens) and forwards; all verification happens in the object.
 `process.env` is populated from Worker vars and secrets
 (`nodejs_compat_populate_process_env`).
 
+This deployment serves production from **https://ucp-connector.iggul.com**, a
+Workers custom domain (`PUBLIC_BASE_URL`). A Workers custom domain creates its
+own DNS record — no manual CNAME, unlike Pages.
+
 ```sh
 npx wrangler login
-npm run deploy                                # -> https://ucp-connector.<account>.workers.dev
+npm run deploy                                # a fresh deploy lands on https://ucp-connector.<account>.workers.dev
 # then the config, all as secrets (a `wrangler secret put` prompts for the value):
 npx wrangler secret put UCP_MASTER_KEY        # 32-byte hex, e.g. openssl rand -hex 32
 npx wrangler secret put PUBLIC_BASE_URL       # the deployed origin (optional; defaults to the request origin)
@@ -221,9 +225,9 @@ curl http://localhost:8797/wix-dev/.well-known/ucp
 
 On the `workers.dev` domain Cloudflare's Browser Integrity Check rejects some
 client User-Agents with a 403 "error code: 1010" before the Worker runs
-(observed: `Python-urllib`; `python-httpx`, curl and custom agents pass). Serve
-production traffic from a custom domain on your zone, where that check can be
-disabled or skipped for the connector's paths.
+(observed: `Python-urllib`; `python-httpx`, curl and custom agents pass). This
+is why production is served from the custom domain above, where that check can
+be disabled or skipped for the connector's paths.
 
 Runtime differences to know: no cross-tenant queries (each tenant is its own
 database), the SSRF guard skips DNS on Workers (the platform refuses fetches to
