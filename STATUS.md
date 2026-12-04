@@ -2,8 +2,8 @@
 
 *2026-11-27: the connector's production origin is
 **https://ucp-connector.iggul.com** (Cloudflare Worker custom domain). The
-`videoss.workers.dev` and `chaandme.com` hostnames still resolve to the same
-Worker, but **chaandme.com expires 2026-12-27** — do not use it anywhere. See
+`videoss.workers.dev` hostname still resolves to the same Worker; the old
+`chaandme.com` host is retired — do not use it anywhere. See
 "Domain cut-over" below.*
 
 *2026-09-07: UCP Agent 1.0 PUBLISHED on the Wix App Market (self-hosted app,
