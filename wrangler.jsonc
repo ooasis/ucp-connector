@@ -10,6 +10,8 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TenantObject"] }],
   "observability": { "enabled": true },
+  // Per-tenant request activity; query with scripts/activity.ts.
+  "analytics_engine_datasets": [{ "binding": "METRICS", "dataset": "ucp_activity" }],
   // All app config is set with `wrangler secret put` (see README): UCP_MASTER_KEY,
   // BC_CLIENT_ID, BC_CLIENT_SECRET, WIX_APP_ID, WIX_APP_SECRET, WIX_APP_PUBLIC_KEY,
   // and optionally PUBLIC_BASE_URL (defaults to the request origin).

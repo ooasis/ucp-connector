@@ -16,6 +16,7 @@
     "smoke": "tsx scripts/smoke.ts",
     "smoke:install": "tsx scripts/install-smoke.ts",
     "smoke:wix-install": "tsx scripts/wix-install-smoke.ts",
+    "activity": "tsx scripts/activity.ts",
     "dev:cf": "wrangler dev",
     "deploy": "wrangler deploy",
     "cf:types": "wrangler types",
